@@ -23,7 +23,7 @@ export default function WordRotatorAbout() {
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.5, ease: "easeInOut" }}
-          className="italic text-gold font-medium block"
+          className="italic text-sun font-medium block"
         >
           {words[index]}
         </motion.span>

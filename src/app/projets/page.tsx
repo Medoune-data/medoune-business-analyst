@@ -1,8 +1,10 @@
 "use client";
-import { useEffect, useState } from 'react';
-import { db } from '@/lib/firebase';
-import { collection, onSnapshot, query } from 'firebase/firestore';
-import Link from 'next/link';
+import { useEffect, useState } from "react";
+import { db } from "@/lib/firebase";
+import { collection, onSnapshot, query } from "firebase/firestore";
+import Link from "next/link";
+import SplitText from "@/components/SplitText";
+import TiltCard from "@/components/TiltCard";
 
 interface Project {
   id: string;
@@ -19,63 +21,78 @@ export default function ProjectsPage() {
 
   useEffect(() => {
     const q = query(collection(db, "projects"));
-
     const unsubscribe = onSnapshot(q, (snapshot) => {
-      const projectsData = snapshot.docs.map(doc => ({
+      const projectsData = snapshot.docs.map((doc) => ({
         id: doc.id,
-        ...doc.data()
+        ...doc.data(),
       })) as Project[];
-
       setProjects(projectsData);
       setLoading(false);
     });
-
     return () => unsubscribe();
   }, []);
 
   return (
-    <main className="min-h-screen bg-paper pt-32 pb-20 px-6 lg:px-24">
-      <div className="max-w-6xl mx-auto">
-        <div className="mb-16">
-          <h2 className="text-gold font-mono uppercase tracking-[0.3em] text-xs mb-4">// Portfolio</h2>
-          <h1 className="text-4xl md:text-6xl font-serif text-ink">Projets & <span className="italic text-ink-soft font-light">Initiatives.</span></h1>
+    <main className="min-h-screen bg-paper">
+      {/* ─── EN-TÊTE ──────────────────────────────────────────────────── */}
+      <section
+        className="bg-night px-6 pb-20 pt-32 text-paper lg:px-24"
+        style={{
+          backgroundImage:
+            "radial-gradient(50% 60% at 85% 30%, rgba(242,140,40,0.14), transparent 70%), radial-gradient(45% 50% at 0% 100%, rgba(51,80,62,0.5), transparent 70%)",
+        }}
+      >
+        <div className="mx-auto max-w-6xl">
+          <h1 className="mb-6 font-serif text-5xl font-medium leading-[1.05] tracking-tight md:text-7xl">
+            <SplitText text="Projets et initiatives." delay={0.1} />
+          </h1>
+          <p className="max-w-xl text-lg font-light leading-relaxed text-paper/70 animate-fade-in">
+            Les outils, les analyses et les communautés que je construis pour les PME et les analystes de demain.
+          </p>
         </div>
+      </section>
 
-        {loading ? (
-          <div className="flex flex-col gap-4">
-            <div className="h-4 w-48 bg-paper-deep animate-pulse"></div>
-            <div className="h-32 w-full bg-paper-deep animate-pulse"></div>
-          </div>
-        ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-12">
-            {projects.length === 0 ? (
-              <p className="text-ink-soft italic">Aucun projet publié pour le moment.</p>
-            ) : (
-              projects.map((project) => (
-                <div key={project.id} className="group border-t border-line pt-8 hover:border-gold transition-colors duration-500">
-                  <div className="flex justify-between items-start mb-4">
-                    <span className="text-[10px] uppercase tracking-widest text-gold font-bold">{project.category}</span>
-                    <span className="text-[10px] text-ink-soft border border-line px-2 py-1 uppercase">{project.status}</span>
+      {/* ─── LISTE ────────────────────────────────────────────────────── */}
+      <section className="px-6 py-20 lg:px-24">
+        <div className="mx-auto max-w-6xl">
+          {loading ? (
+            <div className="flex flex-col gap-4">
+              <div className="h-4 w-48 animate-pulse bg-paper-deep"></div>
+              <div className="h-32 w-full animate-pulse bg-paper-deep"></div>
+            </div>
+          ) : projects.length === 0 ? (
+            <p className="italic text-ink-soft">Aucun projet publié pour le moment.</p>
+          ) : (
+            <div className="grid gap-6 md:grid-cols-2" style={{ perspective: "1200px" }}>
+              {projects.map((project) => (
+                <TiltCard
+                  key={project.id}
+                  tone="light"
+                  className="min-h-[320px] border border-line bg-paper p-8 transition-colors hover:border-gold"
+                >
+                  <div>
+                    <div className="mb-6 flex items-start justify-between gap-4">
+                      <span className="text-sm font-semibold text-gold">{project.category}</span>
+                      <span className="border border-line px-2 py-1 text-xs text-ink-soft">{project.status}</span>
+                    </div>
+                    <h3 className="mb-4 font-serif text-3xl text-ink">{project.title}</h3>
+                    <p className="font-light italic leading-relaxed text-ink-soft">« {project.description} »</p>
                   </div>
-                  <h3 className="text-2xl font-serif text-ink mb-4 group-hover:translate-x-2 transition-transform duration-300">{project.title}</h3>
-                  <p className="text-ink-soft font-light leading-relaxed mb-6 italic">
-                    "{project.description}"
-                  </p>
-                  <div className="flex items-center justify-between">
-                    <span className="text-[10px] text-ink-soft font-mono italic">{project.tech}</span>
+                  <div className="mt-8 flex items-center justify-between gap-4">
+                    <span className="text-sm text-ink-soft">{project.tech}</span>
                     <Link
                       href={`/projets/${project.id}`}
-                      className="text-xs text-ink border-b border-ink/30 group-hover:border-gold group-hover:text-gold transition-all pb-1 uppercase tracking-tighter"
+                      className="border-b border-ink/30 pb-1 text-sm font-semibold text-ink transition-colors hover:border-gold hover:text-gold"
                     >
                       Détails du projet
                     </Link>
                   </div>
-                </div>
-              ))
-            )}
-          </div>
-        )}
-      </div>
+                </TiltCard>
+              ))}
+            </div>
+          )}
+        </div>
+      </section>
     </main>
   );
 }

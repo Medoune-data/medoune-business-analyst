@@ -1,209 +1,206 @@
-import Link from 'next/link';
-import WordRotator from '@/components/WordRotator';
-import BrandSeal from '@/components/BrandSeal';
+import Link from "next/link";
+import WordRotator from "@/components/WordRotator";
+import SplitText from "@/components/SplitText";
+import Counter from "@/components/Counter";
+import HeroPhoto from "@/components/HeroPhoto";
+import PillarList from "@/components/PillarList";
+import GlobeLoader from "@/components/GlobeLoader";
+import ScrollFillText from "@/components/ScrollFillText";
+import TiltCard from "@/components/TiltCard";
 
-// ─── CHIFFRES CLÉS ─────────────────────────────────────────────────────────
 const STATS = [
-  { value: "02",  label: "Écosystèmes SaaS conçus" },
-  { value: "100+", label: "Professionnels accompagnés" },
-  { value: "RFM", label: "Modélisation & segmentation" },
-  { value: "CI",  label: "Yamoussoukro, Côte d'Ivoire" },
+  { value: 100, suffix: "+", pad: 0, label: "professionnels accompagnés" },
+  { value: 2, suffix: "", pad: 2, label: "écosystèmes SaaS conçus" },
+  { value: 4, suffix: "", pad: 2, label: "domaines d'expertise" },
 ];
 
-// ─── DOMAINES D'EXPERTISE ──────────────────────────────────────────────────
 const PILLARS = [
-  { num: "01.", title: "Revenue Strategy",  desc: "Segmentation RFM, analyse du Churn et optimisation de la Customer Lifetime Value (CLV)." },
-  { num: "02.", title: "SaaS & Fintech",    desc: "Conception d'écosystèmes robustes (Firebase/Next.js) pour automatiser la gestion commerciale." },
-  { num: "03.", title: "Data Intelligence", desc: "Tableaux de bord Looker Studio pour un pilotage en temps réel de l'activité économique." },
-  { num: "04.", title: "Inclusion Mobile",  desc: "Expertise sur l'adoption du Mobile Money et l'impact de la digitalisation sur les PME." },
+  { title: "Stratégie de revenus", desc: "Segmentation RFM, analyse du churn et optimisation de la valeur vie client (CLV) : savoir quels clients rapportent, lesquels partent, et pourquoi." },
+  { title: "SaaS et fintech", desc: "Des outils robustes (Firebase, Next.js) qui automatisent la gestion commerciale des PME." },
+  { title: "Intelligence de données", desc: "Des tableaux de bord Looker Studio pour piloter l'activité en temps réel, sans attendre la fin du mois." },
+  { title: "Inclusion mobile", desc: "L'adoption du Mobile Money et l'effet de la digitalisation sur les PME, vus par l'économiste." },
+];
+
+const PROJECTS = [
+  { name: "EVALIS Corp", kind: "Gestion commerciale pour PME", href: "https://evalis-corp.web.app/", desc: "Digitaliser la gestion des PME grâce à l'IA, avec une architecture pensée pour le terrain ivoirien." },
+  { name: "ADN", kind: "Communauté et académie data", href: "https://adn-community.vercel.app/", desc: "African Data Network : la communauté et l'académie qui forment la prochaine génération d'analystes africains." },
 ];
 
 export default function Home() {
   return (
-    <main className="bg-paper text-ink overflow-x-hidden">
-
-      {/* ─── SECTION 1 : HERO ─────────────────────────────────────────────── */}
-      <section className="min-h-screen flex flex-col justify-start pt-24 md:pt-28 px-6 lg:px-24 relative border-b border-line">
-        <div className="z-10 max-w-5xl">
-
-          <div className="flex items-center gap-6 mb-12 animate-fade-in">
-            <span className="h-px w-10 bg-gold"></span>
-            <p className="font-mono uppercase tracking-[0.4em] text-[11px] font-bold">
-              <span className="text-gold">Medoune Camara</span>
-              <span className="text-ink-soft mx-3">—</span>
-              <span className="text-ink-soft">Economist & Revenue Growth Strategist</span>
-            </p>
-          </div>
-
-          <div className="mb-12">
-            <h1 className="text-4xl sm:text-5xl md:text-[7vw] font-serif font-medium tracking-tight leading-[1.15] mb-6 md:mb-8 text-ink">
-              L'expertise pour <br />
-              <WordRotator />
-            </h1>
-            <p className="text-ink-soft text-lg md:text-2xl leading-relaxed font-light max-w-3xl">
-              J'aide les PME et entrepreneurs à transformer leurs données en{' '}
-              <span className="text-ink border-b border-gold/40">croissance mesurable</span> —
-              segmentation client, stratégie de revenus, écosystèmes numériques. Mes{' '}
-              <span className="text-ink border-b border-gold/40">analyses</span> et{' '}
-              <span className="text-ink border-b border-gold/40">recherches</span>, publiées ici, montrent comment j'y arrive.
-            </p>
-          </div>
-
-          <div className="flex flex-wrap gap-4 items-center">
-            <Link
-              href="https://calendly.com/medoune-camara"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="px-10 py-5 bg-ink text-paper text-[10px] uppercase tracking-[0.2em] font-bold hover:bg-gold transition-all shadow-xl"
-            >
-              Discuter de votre croissance →
-            </Link>
-            <Link
-              href="/blog"
-              className="px-10 py-5 border border-ink/15 text-ink text-[10px] uppercase tracking-[0.2em] font-bold hover:border-gold hover:text-gold transition-all"
-            >
-              Voir mes analyses
-            </Link>
-            <div className="hidden md:block text-ink-soft/60 ml-4">
-              <span className="text-[10px] uppercase tracking-widest font-mono">Scroll ↓</span>
-            </div>
-          </div>
-
-          <div className="mt-20 grid grid-cols-2 md:grid-cols-4 gap-8 border-t border-line pt-12">
-            {STATS.map((s, i) => (
-              <div key={i}>
-                <span className="text-2xl font-serif italic text-ink block mb-1">{s.value}</span>
-                <span className="text-[9px] font-mono uppercase tracking-widest text-ink-soft">{s.label}</span>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        {/* Sceau signature */}
-        <div className="absolute right-6 lg:right-24 top-28 text-gold/70 hidden lg:block">
-          <BrandSeal className="w-24 h-24" />
-        </div>
-
-        {/* Watermark */}
-        <div className="absolute right-[-5%] bottom-20 rotate-[-90deg] opacity-[0.03] select-none pointer-events-none hidden lg:block">
-          <h2 className="text-[15vw] font-serif font-bold whitespace-nowrap uppercase tracking-tighter text-ink">
-            Medoune Camara
-          </h2>
-        </div>
-      </section>
-
-      {/* ─── SECTION 2 : PILIERS D'EXPERTISE ─────────────────────────────── */}
-      <section className="py-32 px-6 lg:px-24 bg-paper-deep">
-        <div className="max-w-7xl mx-auto">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-16">
-            <div className="lg:col-span-4">
-              <h2 className="text-gold font-mono uppercase tracking-[0.3em] text-[10px] mb-8">// Domaines d'expertise</h2>
-              <h3 className="text-4xl font-serif italic mb-6 leading-tight">Transformer la donnée en levier de croissance.</h3>
-              <p className="text-ink-soft font-light mb-8">
-                Basé à Yamoussoukro, j'interviens sur les structures de revenus complexes pour sécuriser et optimiser chaque flux.
+    <main className="overflow-x-hidden bg-paper text-ink">
+      {/* ─── HERO : fond nuit, globe 3D du réseau, un seul moment orchestré ── */}
+      <section
+        className="relative flex min-h-screen items-center overflow-hidden bg-night px-6 pb-20 pt-32 text-paper lg:px-24"
+        style={{
+          backgroundImage:
+            "radial-gradient(55% 50% at 78% 45%, rgba(242,140,40,0.16), transparent 70%), radial-gradient(45% 45% at 5% 100%, rgba(51,80,62,0.5), transparent 70%)",
+        }}
+      >
+        <div className="mx-auto grid w-full max-w-7xl items-center gap-8 lg:grid-cols-12">
+          <div className="relative z-10 lg:col-span-7">
+            <div className="mb-10 flex items-center gap-4 animate-fade-in">
+              <span className="h-px w-10 bg-sun" />
+              <p className="text-sm text-paper/70">
+                <span className="font-semibold text-paper">Medoune Camara</span>, économiste et stratège de la croissance
               </p>
+            </div>
+
+            <h1 className="mb-8 font-serif text-4xl font-medium leading-[1.1] tracking-tight sm:text-5xl xl:text-[3.4rem]">
+              <SplitText text="L'expertise pour" delay={0.15} />
+              <br />
+              <span className="block min-h-[2.3em] xl:min-h-0">
+                <WordRotator />
+              </span>
+            </h1>
+
+            <p className="mb-10 max-w-2xl text-lg font-light leading-relaxed text-paper/75 md:text-xl">
+              J'aide les PME et les entrepreneurs à transformer leurs données en croissance mesurable :
+              segmentation client, stratégie de revenus, écosystèmes numériques. Mes analyses et mes
+              recherches, publiées ici, montrent comment j'y arrive.
+            </p>
+
+            <div className="flex flex-wrap items-center gap-4">
               <Link
-                href="/about"
-                className="text-[10px] uppercase tracking-widest font-bold text-gold border-b border-gold/30 pb-1 hover:border-gold transition-all"
+                href="https://calendly.com/medoune-camara"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="bg-sun px-8 py-4 text-sm font-semibold text-night transition-colors hover:bg-paper"
               >
-                En savoir plus sur moi →
+                Discuter de votre croissance
+              </Link>
+              <Link
+                href="/blog"
+                className="border border-paper/30 px-8 py-4 text-sm font-semibold text-paper transition-colors hover:border-sun hover:text-sun"
+              >
+                Lire mes analyses
               </Link>
             </div>
 
-            <div className="lg:col-span-8 grid grid-cols-1 md:grid-cols-2 gap-px bg-line border border-line">
-              {PILLARS.map((p, i) => (
-                <div key={i} className="bg-paper p-10 hover:bg-paper-deep transition-colors">
-                  <span className="text-gold font-mono text-xl mb-6 block">{p.num}</span>
-                  <h4 className="text-xl font-bold mb-4 uppercase tracking-tighter text-ink">{p.title}</h4>
-                  <p className="text-sm text-ink-soft font-light leading-relaxed">{p.desc}</p>
+            <dl className="mt-16 grid max-w-xl grid-cols-3 gap-6 border-t border-paper/15 pt-8">
+              {STATS.map((s) => (
+                <div key={s.label}>
+                  <dt className="sr-only">{s.label}</dt>
+                  <dd className="font-serif text-4xl italic text-paper md:text-5xl">
+                    <Counter value={s.value} suffix={s.suffix} pad={s.pad} />
+                  </dd>
+                  <p className="mt-1 text-sm text-paper/60">{s.label}</p>
                 </div>
               ))}
+            </dl>
+          </div>
+
+          <div className="relative hidden h-[460px] md:block lg:col-span-5 lg:-mr-16 lg:h-[640px]">
+            <GlobeLoader />
+          </div>
+        </div>
+      </section>
+
+      {/* ─── CITATION : le texte s'allume mot à mot au scroll ───────────── */}
+      <section className="px-6 py-32 lg:px-24">
+        <div className="mx-auto grid max-w-7xl items-center gap-16 lg:grid-cols-12">
+          <div className="lg:col-span-4">
+            <div className="mx-auto max-w-sm">
+              <HeroPhoto />
             </div>
           </div>
+          <div className="lg:col-span-8">
+            <ScrollFillText
+              text="Je ne me contente pas de lire les chiffres. Je les fais parler pour bâtir des systèmes qui structurent l'économie réelle."
+              className="font-serif text-3xl leading-snug text-ink md:text-5xl"
+            />
+            <p className="mt-8 text-sm text-ink-soft">Medoune Camara, économiste et stratège de la croissance</p>
+          </div>
         </div>
       </section>
 
-      {/* ─── SECTION 3 : ÉCOSYSTÈMES BÂTIS ────────────────────────────────── */}
-      <section className="py-32 px-6 lg:px-24 border-y border-line">
-        <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
-          <div>
-            <h2 className="text-gold font-mono uppercase tracking-[0.3em] text-[10px] mb-6">// Écosystèmes bâtis</h2>
-            <h3 className="text-4xl md:text-5xl font-serif italic leading-tight text-ink mb-8">
-              Des idées, <br />
-              <span className="text-ink-soft font-light">devenues des systèmes.</span>
-            </h3>
-            <p className="text-ink-soft font-light leading-relaxed mb-10 max-w-lg">
-              Je conçois des infrastructures numériques pensées pour le terrain ivoirien —
-              de la gestion des PME à l'économie des campus universitaires.
+      {/* ─── MÉTHODE : le fil doré se remplit au scroll ────────────────── */}
+      <section className="bg-paper-deep px-6 py-32 lg:px-24">
+        <div className="mx-auto grid max-w-7xl gap-16 lg:grid-cols-12">
+          <div className="self-start lg:sticky lg:top-32 lg:col-span-5">
+            <h2 className="mb-6 font-serif text-4xl italic leading-tight md:text-5xl">
+              Transformer la donnée en levier de croissance.
+            </h2>
+            <p className="mb-8 max-w-md font-light leading-relaxed text-ink-soft">
+              Basé à Yamoussoukro, j'interviens sur les structures de revenus complexes pour sécuriser
+              et optimiser chaque flux.
             </p>
-            <Link
-              href="/projets"
-              className="inline-block px-10 py-5 bg-ink text-paper text-[10px] uppercase tracking-[0.2em] font-bold hover:bg-gold transition-all shadow-lg"
-            >
-              Voir tous les projets →
+            <Link href="/about" className="border-b border-gold/40 pb-1 text-sm font-semibold text-gold transition-colors hover:border-gold">
+              En savoir plus sur moi
             </Link>
           </div>
-
-          <div className="grid grid-cols-1 gap-6">
-            <a
-              href="https://evalis-corp.web.app/"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="block border border-line bg-paper-deep p-8 hover:border-gold transition-colors group"
-            >
-              <h4 className="text-2xl font-serif italic text-ink mb-3 group-hover:text-gold transition-colors">EVALIS Corp ↗</h4>
-              <p className="text-ink-soft font-light leading-relaxed text-sm">
-                Digitaliser la gestion des PME via l'IA et une architecture pensée pour le terrain ivoirien.
-              </p>
-            </a>
-            <a
-              href="https://adn-community.vercel.app/"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="block border border-line bg-paper-deep p-8 hover:border-gold transition-colors group"
-            >
-              <h4 className="text-2xl font-serif italic text-ink mb-3 group-hover:text-gold transition-colors">ADN ↗</h4>
-              <p className="text-ink-soft font-light leading-relaxed text-sm">
-                African Data Network — communauté et académie data qui forment la prochaine génération d'analystes africains.
-              </p>
-            </a>
+          <div className="lg:col-span-7">
+            <PillarList pillars={PILLARS} />
           </div>
         </div>
       </section>
 
-      {/* ─── SECTION 4 : CTA FINAL ────────────────────────────────────────── */}
-      <section className="py-40 px-6 lg:px-24 border-t border-line text-center bg-paper-deep">
-        <h2 className="text-5xl md:text-7xl font-serif mb-6 text-ink">
-          Envie d'échanger <br />
-          <span className="italic font-light text-ink-soft">sur un projet de données ?</span>
-        </h2>
-        <p className="text-ink-soft font-light mb-12 max-w-xl mx-auto text-sm leading-relaxed">
-          Analyses, conseil stratégique ou audit de données — parlons de ce qui vous ferait avancer.
-        </p>
-        <div className="flex flex-col md:flex-row justify-center gap-6">
+      {/* ─── PROJETS : section sombre pour changer de rythme ───────────── */}
+      <section className="bg-ink px-6 py-32 text-paper lg:px-24">
+        <div className="mx-auto max-w-7xl">
+          <h2 className="mb-6 max-w-3xl font-serif text-4xl leading-tight md:text-6xl">
+            Des idées devenues des systèmes.
+          </h2>
+          <p className="mb-16 max-w-xl font-light leading-relaxed text-paper/70">
+            Je conçois des infrastructures numériques pensées pour le terrain ivoirien, de la gestion des
+            PME à la formation des analystes de demain.
+          </p>
+
+          <div className="grid gap-6 md:grid-cols-2" style={{ perspective: "1200px" }}>
+            {PROJECTS.map((p) => (
+              <TiltCard
+                key={p.name}
+                href={p.href}
+                className="min-h-[340px] border border-paper/15 bg-paper/[0.04] p-10 transition-colors hover:border-sun/60"
+              >
+                <p className="mb-8 text-sm text-paper/60">{p.kind}</p>
+                <div>
+                  <h3 className="mb-4 font-serif text-5xl italic md:text-6xl">{p.name}</h3>
+                  <p className="mb-6 max-w-md font-light leading-relaxed text-paper/80">{p.desc}</p>
+                  <span className="text-sm font-semibold text-sun">Visiter le site</span>
+                </div>
+              </TiltCard>
+            ))}
+          </div>
+
           <Link
-            href="/blog"
-            className="px-12 py-5 bg-ink text-paper text-xs uppercase tracking-[0.2em] font-bold hover:bg-gold transition-all shadow-xl"
+            href="/projets"
+            className="mt-12 inline-block bg-paper px-8 py-4 text-sm font-semibold text-ink transition-colors hover:bg-gold hover:text-paper"
           >
-            Lire mes analyses
+            Voir tous les projets
           </Link>
+        </div>
+      </section>
+
+      {/* ─── CONTACT ───────────────────────────────────────────────────── */}
+      <section className="px-6 py-40 text-center lg:px-24">
+        <h2 className="mb-6 font-serif text-5xl text-ink md:text-7xl">
+          Un projet de données <br />
+          <span className="font-light italic text-ink-soft">à discuter ?</span>
+        </h2>
+        <p className="mx-auto mb-12 max-w-xl text-base font-light leading-relaxed text-ink-soft">
+          Analyses, conseil stratégique ou audit de données : parlons de ce qui vous ferait avancer.
+        </p>
+        <div className="flex flex-col justify-center gap-4 md:flex-row">
           <Link
             href="https://calendly.com/medoune-camara"
             target="_blank"
-            className="px-12 py-5 border border-ink/15 text-ink text-xs uppercase tracking-[0.2em] font-bold hover:border-gold hover:text-gold transition-all"
+            className="bg-ink px-10 py-4 text-sm font-semibold text-paper transition-colors hover:bg-gold"
           >
             Démarrer une consultation
+          </Link>
+          <Link
+            href="/blog"
+            className="border border-ink/20 px-10 py-4 text-sm font-semibold text-ink transition-colors hover:border-gold hover:text-gold"
+          >
+            Lire mes analyses
           </Link>
         </div>
       </section>
 
-      {/* ─── FOOTER ───────────────────────────────────────────────────────── */}
-      <footer className="py-12 px-6 lg:px-24 border-t border-line text-center">
-        <p className="text-[10px] text-ink-soft uppercase tracking-[0.5em]">
-          © 2026 Medoune Camara — Yamoussoukro — Côte d'Ivoire
-        </p>
+      <footer className="border-t border-line px-6 py-10 text-center lg:px-24">
+        <p className="text-sm text-ink-soft">© 2026 Medoune Camara, Yamoussoukro, Côte d'Ivoire</p>
       </footer>
-
     </main>
   );
 }
