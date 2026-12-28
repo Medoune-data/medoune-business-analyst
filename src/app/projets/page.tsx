@@ -13,6 +13,7 @@ interface Project {
   description: string;
   tech: string;
   status: string;
+  type?: string;
 }
 
 export default function ProjectsPage() {
@@ -26,7 +27,8 @@ export default function ProjectsPage() {
         id: doc.id,
         ...doc.data(),
       })) as Project[];
-      setProjects(projectsData);
+      // Les analyses vivent dans la même collection : on les garde pour /blog uniquement
+      setProjects(projectsData.filter((p) => p.type !== "analyse"));
       setLoading(false);
     });
     return () => unsubscribe();

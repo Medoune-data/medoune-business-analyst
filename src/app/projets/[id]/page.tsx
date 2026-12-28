@@ -19,7 +19,12 @@ export default function ProjectDetail() {
       const docSnap = await getDoc(docRef);
 
       if (docSnap.exists()) {
-        setProject(docSnap.data());
+        const data = docSnap.data();
+        if (data.type === 'analyse') {
+          router.replace(`/blog/${id}`);
+          return;
+        }
+        setProject(data);
       } else {
         router.push('/projets');
       }

@@ -1,37 +1,85 @@
-"use client";
-import { useEffect, useState } from 'react';
-import { useParams, useRouter } from 'next/navigation';
-import { db } from '@/lib/firebase';
-import { doc, getDoc } from 'firebase/firestore';
-import Link from 'next/link';
-import ReactMarkdown from 'react-markdown';
-import remarkGfm from 'remark-gfm';
+import type { Metadata } from "next";
+import { notFound, redirect } from "next/navigation";
+import Link from "next/link";
+import ReactMarkdown from "react-markdown";
+import remarkGfm from "remark-gfm";
+import { getEntry, SITE_URL } from "@/lib/content";
 
-export default function BlogDetail() {
-  const { id } = useParams();
-  const [post, setPost] = useState<any>(null);
-  const [loading, setLoading] = useState(true);
-  const router = useRouter();
+// La page est générée côté serveur puis rafraîchie toutes les 10 minutes :
+// Google reçoit le texte complet de l'analyse dans le HTML.
+export const revalidate = 600;
 
-  useEffect(() => {
-    const fetchPost = async () => {
-      const docRef = doc(db, "projects", id as string);
-      const docSnap = await getDoc(docRef);
+type Props = { params: Promise<{ id: string }> };
 
-      if (docSnap.exists() && docSnap.data().type === 'analyse') {
-        setPost(docSnap.data());
-      } else {
-        router.push('/blog');
-      }
-      setLoading(false);
-    };
-    fetchPost();
-  }, [id, router]);
+const ymd = (d: Date) => `${d.getFullYear()}/${String(d.getMonth() + 1).padStart(2, "0")}/${String(d.getDate()).padStart(2, "0")}`;
 
-  if (loading) return <div className="min-h-screen bg-paper flex items-center justify-center text-ink font-mono uppercase text-xs tracking-widest animate-pulse">Chargement de l'analyse...</div>;
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { id } = await params;
+  const post = await getEntry(id);
+  if (!post || post.type !== "analyse") return { title: "Analyse introuvable", robots: { index: false } };
+
+  const url = `${SITE_URL}/blog/${id}`;
+  const title = `${post.title} | Medoune Camara`;
+  // Balises lues par Google Scholar (citation_*)
+  const other: Record<string, string> = {
+    citation_title: post.title,
+    citation_author: "Camara, Medoune",
+    citation_language: "fr",
+    citation_abstract_html_url: url,
+  };
+  if (post.createdAt) {
+    other.citation_publication_date = ymd(post.createdAt);
+    other.citation_online_date = ymd(post.createdAt);
+  }
+  if (post.fileUrl) other.citation_pdf_url = post.fileUrl;
+
+  return {
+    title,
+    description: post.description,
+    alternates: { canonical: url },
+    openGraph: {
+      type: "article",
+      url,
+      title,
+      description: post.description,
+      locale: "fr_FR",
+      authors: ["Medoune Camara"],
+      publishedTime: post.createdAt?.toISOString(),
+      images: post.coverUrl ? [{ url: post.coverUrl }] : undefined,
+    },
+    twitter: { card: post.coverUrl ? "summary_large_image" : "summary", title, description: post.description },
+    other,
+  };
+}
+
+export default async function BlogDetail({ params }: Props) {
+  const { id } = await params;
+  const post = await getEntry(id);
+  if (!post) notFound();
+  if (post.type !== "analyse") redirect(`/projets/${id}`);
+
+  const url = `${SITE_URL}/blog/${id}`;
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": "ScholarlyArticle",
+    headline: post.title,
+    description: post.description,
+    inLanguage: "fr",
+    url,
+    mainEntityOfPage: url,
+    author: { "@type": "Person", name: "Medoune Camara" },
+    publisher: { "@type": "Person", name: "Medoune Camara" },
+    datePublished: post.createdAt?.toISOString(),
+    dateModified: (post.updatedAt ?? post.createdAt)?.toISOString(),
+    image: post.coverUrl || undefined,
+  };
 
   return (
     <main className="min-h-screen bg-paper pt-32 pb-20 px-6 lg:px-24">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
+      />
       <div className="max-w-3xl mx-auto">
         <Link href="/blog" className="text-gold text-[10px] uppercase tracking-[0.2em] mb-12 inline-block hover:translate-x-[-4px] transition-transform font-bold">
           ← Retour aux analyses
@@ -56,7 +104,7 @@ export default function BlogDetail() {
             </span>
             {post.createdAt && (
               <span className="text-[10px] text-ink-soft font-mono uppercase tracking-widest italic">
-                {post.createdAt.toDate().toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })}
+                {post.createdAt.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })}
               </span>
             )}
           </div>
